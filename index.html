@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclei × T-Mobile Poland — Everyday Savings Experiment</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #FFFFFF;
+      color: #121214;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono {
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-Viewport Presentation Frame */
+    .deck {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+      overflow-x: hidden;
+    }
+
+    /* Hairline Top Progress Rail */
+    .progress-track {
+      height: 3px;
+      background: #F0EFEA;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #E20074;
+      width: 12.5%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Minimal Editorial Top Bar */
+    .topbar {
+      height: 52px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #EBEAE5;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand-sq {
+      width: 8px;
+      height: 8px;
+      background: #E20074;
+      flex-shrink: 0;
+    }
+    .step-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .step-link {
+      border: none;
+      background: none;
+      padding: 4px 0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: #8A8A93;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .step-link:hover { color: #121214; }
+    .step-link.active {
+      color: #121214;
+      font-weight: 700;
+      border-bottom-color: #E20074;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: #6E6E77;
+      white-space: nowrap;
+    }
+    .text-btn {
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #121214;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .text-btn:hover { color: #E20074; }
+
+    /* Slide Viewport — flex-start + margin:auto prevents top clipping on short/mobile screens */
+    .stage {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      padding: 26px 32px 86px 32px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+    }
+    .slide.active {
+      display: block;
+      animation: slideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .slide.active .r1 { animation: fadeUp 0.32s 0.03s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide.active .r2 { animation: fadeUp 0.34s 0.09s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide.active .r3 { animation: fadeUp 0.36s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Editorial Typography */
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #E20074;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(24px, 3.3vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -0.032em;
+      font-weight: 750;
+      margin: 0 0 12px 0;
+      color: #121214;
+    }
+    h2 {
+      font-size: clamp(20px, 2.5vw, 30px);
+      line-height: 1.16;
+      letter-spacing: -0.028em;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #121214;
+    }
+    .sub {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #4A4A52;
+      margin: 0;
+      max-width: 820px;
+    }
+    .hl-self {
+      color: #E20074;
+      font-weight: 750;
+      border-bottom: 2px solid #E20074;
+      padding-bottom: 1px;
+    }
+
+    /* Persistent Bottom Navigation Bar (Clean — No Redundant Key Hints) */
+    .bottombar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFFFFF;
+      border-top: 1px solid #EBEAE5;
+      z-index: 30;
+    }
+    .btn-back {
+      border: 1px solid #D6D4CE;
+      background: #FFFFFF;
+      color: #121214;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 15px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .btn-back:hover:not(:disabled) { border-color: #121214; }
+    .btn-back:disabled { opacity: 0.3; cursor: default; }
+    .btn-next {
+      border: none;
+      background: #121214;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 10px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .btn-next:hover { background: #E20074; }
+    .btn-next .arr { display: inline-block; transition: transform 0.18s ease; }
+    .btn-next:hover .arr { transform: translateX(3px); }
+
+    /* ============================================================
+       SLIDE 1: ARCHITECTURAL FUNNEL & NARRATIVE SHIFT DIAGRAM
+       ============================================================ */
+    .funnel-section {
+      margin-top: 26px;
+      border-top: 2px solid #121214;
+      padding-top: 18px;
+    }
+    .funnel-label-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6E6E77;
+    }
+    .funnel-chain {
+      display: grid;
+      grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1.2fr;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #E5E3DD;
+    }
+    .f-node { padding: 4px 0; }
+    .f-num {
+      font-size: clamp(22px, 2.5vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: #121214;
+    }
+    .f-num.magenta { color: #E20074; }
+    .f-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #121214;
+      margin-top: 4px;
+    }
+    .f-sub {
+      font-size: 12px;
+      color: #6E6E77;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .f-arrow {
+      color: #B4B2AA;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    /* Narrative Shift Fork */
+    .fork-grid {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr;
+      align-items: stretch;
+      margin-top: 20px;
+    }
+    .fork-col { padding: 4px 0; }
+    .fork-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .fork-divider::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #E5E3DD;
+    }
+    .fork-arrow-badge {
+      position: relative;
+      z-index: 2;
+      background: #FFFFFF;
+      color: #E20074;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 6px 4px;
+    }
+    .fork-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .fork-head {
+      font-size: 17.5px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: #121214;
+    }
+    .fork-points {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      color: #46464F;
+      line-height: 1.45;
+    }
+    .fork-outcome {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #EBEAE5;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       SLIDE 2: EDITORIAL 2-COLUMN ASSUMPTIONS LEDGER
+       ============================================================ */
+    .ledger {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      margin-top: 26px;
+      border-top: 2px solid #121214;
+      padding-top: 22px;
+    }
+    .ledger-col-head {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #E5E3DD;
+      margin-bottom: 16px;
+    }
+    .ledger-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ledger-row {
+      padding-bottom: 15px;
+      border-bottom: 1px solid #F1F0EC;
+    }
+    .ledger-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .ledger-k {
+      font-size: 14px;
+      font-weight: 700;
+      color: #121214;
+      margin-bottom: 3px;
+    }
+    .ledger-v {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #55555E;
+    }
+
+    /* ============================================================
+       SLIDES 3–6: ANNOTATED BEFORE/AFTER MOCKUP STAGE + MOBILE VIEW
+       ============================================================ */
+    .mockup-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #EBEAE5;
+    }
+    .inline-switch {
+      display: inline-flex;
+      border: 1px solid #D6D4CE;
+    }
+    .inline-switch button {
+      border: none;
+      background: #FFFFFF;
+      color: #63636B;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .inline-switch button.active {
+      background: #121214;
+      color: #FFFFFF;
+    }
+
+    /* Mobile-only Before/After switcher (hidden on desktop) */
+    .mobile-ba-bar {
+      display: none;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .annotated-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 196px 264px 36px 264px 210px;
+      align-items: start;
+      justify-content: center;
+      gap: 0;
+      padding-top: 4px;
+    }
+    .arrow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      overflow: visible;
+    }
+
+    .ann-col {
+      position: relative;
+      height: 492px;
+      z-index: 16;
+    }
+    .ann-left { padding-right: 18px; text-align: right; }
+    .ann-right { padding-left: 18px; text-align: left; }
+
+    .ann-item {
+      position: absolute;
+      left: 0;
+      right: 0;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .ann-left .ann-item { padding-right: 18px; }
+    .ann-right .ann-item { padding-left: 18px; }
+    .ann-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .ann-tag.prob { color: #C4322B; }
+    .ann-tag.sol  { color: #0D7A5F; }
+    .ann-copy {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: #1F1F24;
+      font-weight: 500;
+    }
+
+    .stage-mid-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 492px;
+      color: #B4B2AA;
+      font-size: 20px;
+    }
+
+    .phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+    .phone-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    /* Mobile inline notes rendered cleanly below phone on <= 1020px */
+    .mobile-notes {
+      display: none;
+      margin-top: 18px;
+      border-top: 1px solid #EBEAE5;
+      padding-top: 14px;
+      gap: 12px;
+    }
+    .m-note {
+      border-left: 3px solid #D6D4CE;
+      padding-left: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #2B2B30;
+    }
+    .m-note.prob { border-left-color: #C4322B; }
+    .m-note.sol  { border-left-color: #0D7A5F; }
+
+    /* Authentic iPhone Mockup (100% Real User UI — ZERO gradients, ZERO debug banners) */
+    .iphone {
+      width: 264px;
+      background: #FFFFFF;
+      border-radius: 34px;
+      border: 6px solid #18181B;
+      box-shadow: 0 20px 40px -24px rgba(0,0,0,0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: #141416;
+    }
+    .ios-bar {
+      padding: 9px 16px 5px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      background: #FFFFFF;
+      position: relative;
+    }
+    .ios-island {
+      width: 60px;
+      height: 16px;
+      border-radius: 999px;
+      background: #141416;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 7px;
+    }
+    .app-hdr {
+      padding: 7px 13px 9px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #EFECE6;
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .app-scr {
+      padding: 11px;
+      background: #FAFAFA;
+      height: 374px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .app-btm {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 4px 10px 4px;
+      border-top: 1px solid #EFECE6;
+      background: #FFFFFF;
+      text-align: center;
+      font-size: 10.5px;
+      color: #8A8A93;
+      font-weight: 500;
+    }
+    .app-btm .on { color: #E20074; font-weight: 700; }
+
+    .pin-glow-prob { outline: 2px solid #C4322B; outline-offset: 2px; }
+    .pin-glow-sol  { outline: 2px solid #0D7A5F; outline-offset: 2px; }
+
+    /* Flat Authentic In-App UI Primitives */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #ECECF0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 5px 4px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #63636B;
+      cursor: pointer;
+    }
+    .seg button.on {
+      background: #FFFFFF;
+      color: #141416;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .flat-magenta-hero {
+      background: #E20074;
+      color: #FFFFFF;
+      border-radius: 11px;
+      padding: 11px;
+    }
+    .flat-pink-bar {
+      background: #FFF0F7;
+      border: 1px solid #F6CBE0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .flat-green-bar {
+      background: #ECF8F3;
+      border: 1px solid #BFE5D5;
+      border-radius: 9px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #0B5E49;
+      font-weight: 600;
+    }
+    .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .b-tile {
+      background: #FFFFFF;
+      border: 1px solid #EAE8E3;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11.5px;
+    }
+    .d-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #E20074;
+      background: #FDE7F2;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid #DFDDD8;
+      background: #FFFFFF;
+      color: #2B2B30;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .chip.sel { border-color: #E20074; background: #FFF0F7; color: #B8005E; }
+    .field {
+      background: #FFFFFF;
+      border: 1px solid #D8D8DF;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      color: #8A8A93;
+    }
+    .amt-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 1.5px solid #141416;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .amt-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      color: #141416;
+      background: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    .sum-box {
+      background: #FFFFFF;
+      border: 1px solid #EAE8E3;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+    .sum-l { display: flex; justify-content: space-between; color: #55555D; }
+    .sum-l.tot { border-top: 1px solid #EFECE6; padding-top: 5px; font-size: 13px; font-weight: 700; color: #141416; }
+    .t-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #EAE8E3;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .t-opt.pink { background: #FFF5FA; border-color: #F6CBE0; }
+    .t-opt.green { background: #F1FAF6; border-color: #BFE5D5; }
+    .cta-m {
+      width: 100%; border: none; background: #E20074; color: #FFFFFF;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 9px; border-radius: 10px; cursor: pointer;
+    }
+    .cta-k {
+      width: 100%; border: none; background: #141416; color: #FFFFFF;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 9px; border-radius: 10px; cursor: pointer;
+    }
+    .cta-outline {
+      width: 100%; border: 1px solid #D6D4CE; background: #FFFFFF; color: #141416;
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      padding: 7px; border-radius: 8px; cursor: pointer;
+    }
+
+    /* ============================================================
+       SLIDE 7: INTUITIVE PLAIN-ENGLISH IMPACT MODEL & 4-WEEK PLAN
+       ============================================================ */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 44px;
+      margin-top: 20px;
+      border-top: 2px solid #121214;
+      padding-top: 20px;
+      align-items: start;
+    }
+    .eq-block {
+      padding: 14px 0;
+      border-bottom: 1px solid #E8E6E0;
+    }
+    .eq-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .eq-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #121214;
+    }
+    .eq-val {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .eq-math {
+      font-size: 13px;
+      color: #55555E;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .eq-math strong { color: #121214; }
+    .eq-track {
+      height: 8px;
+      background: #F0EFEA;
+      width: 100%;
+    }
+    .eq-bar {
+      height: 100%;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .total-ledger {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 18px 0 4px 0;
+    }
+    .tot-num {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      margin-top: 4px;
+    }
+    .sliders-col {
+      border-left: 1px solid #EBEAE5;
+      padding-left: 28px;
+    }
+    .sl-row {
+      padding: 10px 0;
+      border-bottom: 1px solid #F0EFEA;
+    }
+    .sl-row:last-child { border-bottom: none; }
+    .sl-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      color: #46464F;
+    }
+    .sl-top strong { color: #121214; white-space: nowrap; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #E20074;
+      cursor: pointer;
+    }
+    .pilot-strip {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #121214;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .pilot-k {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #E20074;
+      margin-bottom: 4px;
+    }
+
+    /* ============================================================
+       SLIDE 8: ABOUT ME & WHY THIS PROBLEM (FLAT SWISS EDITORIAL)
+       ============================================================ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 56px;
+      margin-top: 26px;
+      border-top: 2px solid #121214;
+      padding-top: 28px;
+      align-items: start;
+    }
+    .profile-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .avatar-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 1px solid #DCD9D0;
+      overflow: hidden;
+      background: #F4F3EF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .avatar-fallback {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #121214;
+    }
+    .profile-name {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: #121214;
+    }
+    .profile-role {
+      font-size: 13.5px;
+      color: #63636B;
+      margin-top: 4px;
+    }
+    .contact-list {
+      border-top: 1px solid #EBEAE5;
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 13.5px;
+    }
+    .contact-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .contact-k {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8A8A93;
+    }
+    .contact-v {
+      color: #121214;
+      font-weight: 500;
+      text-decoration: none;
+      word-break: break-word;
+    }
+    .contact-v:hover {
+      color: #E20074;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .story-col {
+      border-left: 1px solid #EBEAE5;
+      padding-left: 44px;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .reason-item {
+      padding-bottom: 16px;
+      border-bottom: 1px solid #F1F0EC;
+    }
+    .reason-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .reason-k {
+      font-size: 14px;
+      font-weight: 700;
+      color: #121214;
+      margin-bottom: 4px;
+    }
+    .reason-v {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #3A3A42;
+    }
+
+    /* Appendix Slide-Over Drawer */
+    .drawer-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 20, 0.38);
+      z-index: 50;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer {
+      width: 100%;
+      max-width: 540px;
+      height: 100%;
+      background: #FFFFFF;
+      padding: 24px 28px;
+      overflow-y: auto;
+      border-left: 1px solid #E5E3DD;
+    }
+    .a-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+    .a-table th, .a-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid #ECEAE4;
+    }
+    .a-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6E6E77;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ============================================================
+       CLEAN RESPONSIVE TABLET & MOBILE LAYOUT (ZERO CLIPPING / ZERO BUGS)
+       ============================================================ */
+    @media (max-width: 1020px) {
+      .topbar { padding: 0 20px; }
+      .step-nav { display: none; }
+      .stage { padding: 20px 20px 84px 20px; }
+      .bottombar { padding: 0 20px; }
+
+      /* Slide 1 Funnel stacks vertically cleanly with downward arrows */
+      .funnel-chain {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .f-arrow {
+        text-align: left;
+        transform: rotate(90deg);
+        width: 20px;
+        line-height: 1;
+        margin: 2px 0;
+      }
+      .fork-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .fork-divider {
+        height: 28px;
+      }
+      .fork-divider::before {
+        top: 50%;
+        bottom: auto;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 1px;
+      }
+      .fork-arrow-badge { transform: rotate(90deg); }
+
+      /* Slide 2, Slide 7 & Slide 8 clean single column */
+      .ledger, .impact-grid, .pilot-strip, .about-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+      .sliders-col, .story-col {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid #EBEAE5;
+        padding-top: 18px;
+      }
+
+      /* Slides 3–6 Mobile Focused Single-Phone View + Inline Callouts */
+      .mobile-ba-bar { display: flex; }
+      .annotated-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .ann-col, .arrow-svg, .stage-mid-arrow { display: none !important; }
+      .phone-col.mob-hide { display: none !important; }
+      .mobile-notes { display: flex; flex-direction: column; width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
+    }
+
+    @media (max-width: 480px) {
+      .topbar { padding: 0 14px; }
+      .stage { padding: 16px 14px 80px 14px; }
+      .bottombar { padding: 0 14px; height: 58px; }
+      .brand span:last-child { font-size: 12px; }
+      .total-ledger { grid-template-columns: 1fr; gap: 14px; }
+      .btn-next { font-size: 12.5px; padding: 9px 14px; }
+      .btn-back { font-size: 12.5px; padding: 8px 12px; }
+      .iphone { width: 100%; max-width: 284px; }
+      .drawer { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-sq"></span>
+        <span>Nuclei &times; T-Mobile Poland</span>
+      </div>
+      <nav class="step-nav" id="step-nav">
+        <button class="step-link active" onclick="goSlide(1)">01 Overview</button>
+        <button class="step-link" onclick="goSlide(2)">02 Assumptions</button>
+        <button class="step-link" onclick="goSlide(3)">03 Storefront</button>
+        <button class="step-link" onclick="goSlide(4)">04 Amount</button>
+        <button class="step-link" onclick="goSlide(5)">05 Checkout</button>
+        <button class="step-link" onclick="goSlide(6)">06 Wallet</button>
+        <button class="step-link" onclick="goSlide(7)">07 Impact</button>
+        <button class="step-link" onclick="goSlide(8)">08 About</button>
+      </nav>
+      <div class="top-actions">
+        <span class="mono" id="top-cnt">01 / 08</span>
+        <button class="text-btn" onclick="toggleDrawer(true)">Sources</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+
+      <!-- =============================================================
+           SLIDE 01 · QUANTIFIED PROBLEM, TOP-OF-FUNNEL & NARRATIVE SHIFT
+           ============================================================= -->
+      <section class="slide active" id="slide-1">
+        <div class="eyebrow r1">01 &middot; Problem &amp; Proposal</div>
+        <h1 class="r1">~432,000 T-Mobile Poland users reach Nuclei&rsquo;s gift card store each year.<br /><span style="color:#787882;">It is built for 1&ndash;2&times;/year gifting&mdash;missing the 46% self-use market.</span></h1>
+        <p class="sub r1">
+          <strong>Proposal:</strong> A 4-week split test inside Nuclei&rsquo;s embedded web store (<em>Karty Podarunkowe od Nuclei</em>) in <em>M&oacute;j T-Mobile</em>&mdash;zero changes to T-Mobile&rsquo;s app or Loyalty Juggernaut.
+        </p>
+
+        <!-- Visual Top-of-Funnel Diagram -->
+        <div class="funnel-section r2">
+          <div class="funnel-label-row">
+            <span>Top of Funnel Reaching Nuclei&rsquo;s Store in Poland</span>
+            <span>DT Q3 2026 &middot; T-Mobile Poland &middot; DT Europe 48% Monthly Active Rate</span>
+          </div>
+          <div class="funnel-chain">
+            <div class="f-node">
+              <div class="f-num num">13.52M</div>
+              <div class="f-title">T-Mobile Poland Customers</div>
+              <div class="f-sub">Mobile subscribers (Q3 2026)</div>
+            </div>
+            <div class="f-arrow">&rarr;</div>
+            <div class="f-node">
+              <div class="f-num num">3.0M+</div>
+              <div class="f-title"><em>Magenta Moments</em> Users</div>
+              <div class="f-sub">45M+ rewards claimed in app</div>
+            </div>
+            <div class="f-arrow">&rarr;</div>
+            <div class="f-node">
+              <div class="f-num num">~1.44M</div>
+              <div class="f-title">Active Monthly Users</div>
+              <div class="f-sub">48% monthly active engagement</div>
+            </div>
+            <div class="f-arrow">&rarr;</div>
+            <div class="f-node">
+              <div class="f-num magenta num">~432K / yr</div>
+              <div class="f-title">Arriving at Nuclei&rsquo;s Store</div>
+              <div class="f-sub">Organic visitors + new subscribers holding <strong>100 zł welcome vouchers</strong></div>
+            </div>
+          </div>
+
+          <!-- Narrative Shift Fork -->
+          <div class="fork-grid r3">
+            <div class="fork-col">
+              <div class="fork-tag" style="color:#C4322B;">Today &middot; The Leak</div>
+              <div class="fork-head">Designed as a Birthday Card Store</div>
+              <ul class="fork-points">
+                <li>&bull; First screen promotes friend-gifting templates, photo uploads &amp; AI wishes (<strong>1&ndash;2&times;/year</strong> habit).</li>
+                <li>&bull; Manual SMS voucher codes (14-day expiry) &amp; 6 gifting fields drive checkout abandonment.</li>
+                <li>&bull; Email-only code delivery ends the journey&mdash;subsidized 100 zł promo buyers purchase once and churn.</li>
+              </ul>
+              <div class="fork-outcome" style="color:#787882;">Result: High drop-off and low repeat sales from existing traffic.</div>
+            </div>
+
+            <div class="fork-divider"><span class="fork-arrow-badge">&rarr;</span></div>
+
+            <div class="fork-col">
+              <div class="fork-tag" style="color:#0D7A5F;">Proposed Narrative Shift &middot; 100% Inside Nuclei&rsquo;s Web Store</div>
+              <div class="fork-head">Everyday Savings Store &mdash; Buy Discounted Cards <span class="hl-self">for Yourself</span></div>
+              <ul class="fork-points">
+                <li>&bull; Capture the <strong>46%</strong> global digital gift card share driven by buying discounted cards <span class="hl-self">for yourself</span> right before checkout.</li>
+                <li>&bull; Default to <em>Save for Myself</em>, display live <em>Serca</em> net prices upfront (-8%+ on Allegro/Zalando), and auto-apply points.</li>
+                <li>&bull; Reveal an instant scannable barcode inside the web store + SMS pass handoff + Day-30 reminders to drive repeat orders.</li>
+              </ul>
+              <div class="fork-outcome" style="color:#0D7A5F;">Base Upside: +&euro;4.54M / yr Poland sales (~&#8377;1.4 Cr net rev &rarr; ~&#8377;3.7 Cr across 5 live EU markets).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SLIDE 02 · CLEAN ASSUMPTIONS LEDGER
+           ============================================================= -->
+      <section class="slide" id="slide-2">
+        <div class="eyebrow r1">02 &middot; Assumptions</div>
+        <h2 class="r1">What is verified publicly vs. what Week 1 of the split test measures.</h2>
+        <p class="sub r1">Every unobserved baseline is explicit and stress-testable in the live calculator on Slide 7.</p>
+
+        <div class="ledger r2">
+          <div>
+            <div class="ledger-col-head" style="color:#0D7A5F;">Verified from Public Filings &amp; Docs</div>
+            <div class="ledger-rows">
+              <div class="ledger-row">
+                <div class="ledger-k">Poland Audience &amp; Promo Inflow</div>
+                <div class="ledger-v">13.52M mobile customers (Q3 2026), 3.0M+ loyalty users, 45M+ claims, 48% DT Europe monthly active rate, and 100 zł new-contract welcome vouchers redeemable inside Nuclei&rsquo;s tab.</div>
+              </div>
+              <div class="ledger-row">
+                <div class="ledger-k">WebView-Safe Scope Inside Nuclei&rsquo;s Store</div>
+                <div class="ledger-v">Nuclei deploys web store UI updates Over-The-Air, calls live <em>Serca</em> balances, runs existing Apple/Google Pay checkout, and sends authorized service SMS/emails (native wallet passes launch safely via SMS/email into Safari/Chrome, never breaking inside iOS WKWebView).</div>
+              </div>
+              <div class="ledger-row">
+                <div class="ledger-k">Observed Polish UX Friction &amp; Supplier Rules</div>
+                <div class="ledger-v">14-day SMS voucher expiry, manual code entry, hidden 3-dot support (<em>Pomoc</em>), and mixed EU supplier rules (open values on some brands; fixed denominations on others).</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ledger-col-head" style="color:#B45309;">Private Variables (Measured on Day 1)</div>
+            <div class="ledger-rows">
+              <div class="ledger-row">
+                <div class="ledger-k">Existing Monthly Storefront Visit Rate</div>
+                <div class="ledger-v">Modeled conservatively at <strong>15%</strong> of active Polish loyalty users visiting Nuclei&rsquo;s tab each month (~432K unique annual visitors). True traffic is logged immediately in Week 1.</div>
+              </div>
+              <div class="ledger-row">
+                <div class="ledger-k">Baseline Conversion &amp; Repeat Rate</div>
+                <div class="ledger-v">Modeled at <strong>10%</strong> of annual store visitors buying once a year today (holidays &amp; 100 zł welcome promos). The 50/50 split test directly measures incremental lift vs. control.</div>
+              </div>
+              <div class="ledger-row">
+                <div class="ledger-k">Nuclei Net Take-Rate &amp; Discount Funding</div>
+                <div class="ledger-v">Modeled at <strong>3.5%</strong> net revenue cut (within 3%&ndash;15% EU brand wholesale spreads), assuming T-Mobile &amp; brand budgets continue funding the 8% <em>Serca</em> discount.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SLIDE 03 · FIX 1: STOREFRONT LANDING (DIRECT POINTER ARROWS)
+           ============================================================= -->
+      <section class="slide" id="slide-3">
+        <div class="mockup-head r1">
+          <div>
+            <div class="eyebrow">03 &middot; Solution Step 1 of 4 &middot; Storefront Landing</div>
+            <h2>Lead with personal savings, keep gifting one tap away.</h2>
+          </div>
+          <div style="font-size:12px; color:#6E6E77;">100% WebView UI &middot; Tap inside After phone to test mode toggle</div>
+        </div>
+
+        <div class="mobile-ba-bar">
+          <div class="inline-switch">
+            <button id="m3-b" onclick="setMobBA(3,'before')">Before</button>
+            <button id="m3-a" class="active" onclick="setMobBA(3,'after')">After</button>
+          </div>
+        </div>
+
+        <div class="annotated-stage r2" id="stage-3">
+          <svg class="arrow-svg" id="svg-3"></svg>
+
+          <!-- Left Callouts (Desktop) -->
+          <div class="ann-col ann-left">
+            <div class="ann-item" data-from="s3-b1" style="top:110px;" onmouseenter="hl('s3-b1','prob',true)" onmouseleave="hl('s3-b1','prob',false)">
+              <div class="ann-tag prob">Current Friction</div>
+              <div class="ann-copy">Greets every visitor as a 1&ndash;2&times;/yr birthday gifter</div>
+            </div>
+            <div class="ann-item" data-from="s3-b2" style="top:292px;" onmouseenter="hl('s3-b2','prob',true)" onmouseleave="hl('s3-b2','prob',false)">
+              <div class="ann-tag prob">Hidden Savings</div>
+              <div class="ann-copy">No live <em>Serca</em> net price or 100 zł voucher shown</div>
+            </div>
+          </div>
+
+          <!-- BEFORE Phone -->
+          <div class="phone-col mob-hide" id="p3-col-b">
+            <div class="phone-label" style="color:#767680;">Before</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; Karty Podarunkowe</span><span style="color:#8A8A93;">&#8942;</span></div>
+              <div class="app-scr">
+                <div class="flat-magenta-hero" data-pin="s3-b1">
+                  <div style="font-size:12.5px; font-weight:700;">Send a Personalized Gift Card</div>
+                  <div style="font-size:11px; opacity:0.92; margin-top:3px;">Upload a photo, write AI birthday wishes &amp; schedule SMS delivery.</div>
+                  <div style="display:inline-block; margin-top:8px; background:#FFF; color:#E20074; font-size:11px; font-weight:700; padding:4px 9px; border-radius:6px;">Create a Gift &rarr;</div>
+                </div>
+                <div class="chip-row">
+                  <span class="chip sel">Birthday</span><span class="chip">Anniversary</span><span class="chip">Thanks</span>
+                </div>
+                <div style="font-size:11.5px; font-weight:700; color:#55555E;">All brands (60+)</div>
+                <div class="b-grid" data-pin="s3-b2">
+                  <div class="b-tile"><strong>Allegro</strong><div style="color:#787882; margin-top:2px;">From 10 zł</div></div>
+                  <div class="b-tile"><strong>Zalando</strong><div style="color:#787882; margin-top:2px;">From 50 zł</div></div>
+                  <div class="b-tile"><strong>Adidas</strong><div style="color:#787882; margin-top:2px;">From 50 zł</div></div>
+                  <div class="b-tile"><strong>LEGO</strong><div style="color:#787882; margin-top:2px;">From 50 zł</div></div>
+                </div>
+              </div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <div class="stage-mid-arrow">&rarr;</div>
+
+          <!-- AFTER Phone -->
+          <div class="phone-col" id="p3-col-a">
+            <div class="phone-label" style="color:#0D7A5F;">After</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; Gift Cards</span><span style="font-size:11.5px; color:#E20074;">Wallet (2)</span></div>
+              <div class="app-scr">
+                <div class="seg" data-pin="s3-a1">
+                  <button id="p3-self-b" class="on" onclick="setP3Mode('self')">Save for Myself</button>
+                  <button id="p3-gift-b" onclick="setP3Mode('gift')">Send as a Gift</button>
+                </div>
+
+                <div id="p3-self" style="display:flex; flex-direction:column; gap:7px;">
+                  <div class="flat-pink-bar" data-pin="s3-a2">
+                    <div style="font-size:12px; font-weight:700;">450 Serca &middot; Save up to 52 zł today</div>
+                    <div style="font-size:10.5px; color:#6B4A5B;">Discounts apply automatically at checkout</div>
+                  </div>
+                  <div class="flat-green-bar">
+                    <span>100 zł welcome voucher ready</span><span>Apply &rarr;</span>
+                  </div>
+                  <div style="font-size:11px; font-weight:700; color:#55555E;">Buy again</div>
+                  <div class="b-grid">
+                    <div class="b-tile" style="background:#F3FBF8; border-color:#BFE5D5;"><strong>Allegro 100 zł</strong><div style="color:#0D7A5F; font-weight:700;">Pay 92 zł</div></div>
+                    <div class="b-tile"><strong>Zalando 150 zł</strong><div style="color:#0D7A5F; font-weight:700;">Pay 138 zł</div></div>
+                  </div>
+                  <div class="b-grid" data-pin="s3-a3">
+                    <div class="b-tile"><div style="display:flex;justify-content:space-between;"><strong>Adidas</strong><span class="d-pill">-10%</span></div><div style="color:#0D7A5F; font-weight:700; margin-top:2px;">180 zł <span style="color:#9A9AA2; text-decoration:line-through; font-weight:400;">200</span></div></div>
+                    <div class="b-tile"><div style="display:flex;justify-content:space-between;"><strong>LEGO</strong><span class="d-pill">-6%</span></div><div style="color:#0D7A5F; font-weight:700; margin-top:2px;">94 zł <span style="color:#9A9AA2; text-decoration:line-through; font-weight:400;">100</span></div></div>
+                  </div>
+                </div>
+
+                <div id="p3-gift" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+                  <div class="flat-magenta-hero">
+                    <div style="font-size:12.5px; font-weight:700;">Send a Personalized Gift</div>
+                    <div style="font-size:11px; opacity:0.92; margin-top:2px;">Photo upload, AI greeting &amp; scheduled SMS preserved 1 tap away.</div>
+                  </div>
+                  <div class="b-grid">
+                    <div class="b-tile"><strong>Allegro</strong><div style="color:#787882;">From 10 zł</div></div>
+                    <div class="b-tile"><strong>Zalando</strong><div style="color:#787882;">From 50 zł</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <!-- Right Callouts (Desktop) -->
+          <div class="ann-col ann-right">
+            <div class="ann-item" data-from="s3-a1" style="top:84px;" onmouseenter="hl('s3-a1','sol',true)" onmouseleave="hl('s3-a1','sol',false)">
+              <div class="ann-tag sol">Default Mode Switch</div>
+              <div class="ann-copy">Self-use first; gifting stays 1 tap away</div>
+            </div>
+            <div class="ann-item" data-from="s3-a2" style="top:158px;" onmouseenter="hl('s3-a2','sol',true)" onmouseleave="hl('s3-a2','sol',false)">
+              <div class="ann-tag sol">Live Serca Value</div>
+              <div class="ann-copy">Translates points into real zł savings upfront</div>
+            </div>
+            <div class="ann-item" data-from="s3-a3" style="top:340px;" onmouseenter="hl('s3-a3','sol',true)" onmouseleave="hl('s3-a3','sol',false)">
+              <div class="ann-tag sol">Net Price Upfront</div>
+              <div class="ann-copy">Shows discounted total right on every brand tile</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile-Only Clean Callout Summary -->
+        <div class="mobile-notes" id="mn-3">
+          <div class="m-note prob"><strong>Before:</strong> Greets every visitor as a 1&ndash;2&times;/yr birthday gifter and hides live <em>Serca</em> net prices.</div>
+          <div class="m-note sol"><strong>After:</strong> Defaults to <em>Save for Myself</em>, surfaces live 450 <em>Serca</em> savings + net discounted brand prices upfront, while keeping gifting 1 tap away.</div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SLIDE 04 · FIX 2: PICK AMOUNT (DIRECT POINTER ARROWS)
+           ============================================================= -->
+      <section class="slide" id="slide-4">
+        <div class="mockup-head r1">
+          <div>
+            <div class="eyebrow">04 &middot; Solution Step 2 of 4 &middot; Amount Selection</div>
+            <h2>Remove 6 gifting form fields and match the user&rsquo;s exact cart.</h2>
+          </div>
+          <div class="inline-switch">
+            <button id="s4-open-btn" class="active" onclick="setS4Api('open')">Open-Value Brand</button>
+            <button id="s4-fixed-btn" onclick="setS4Api('fixed')">Fixed-Amount Brand</button>
+          </div>
+        </div>
+
+        <div class="mobile-ba-bar">
+          <div class="inline-switch">
+            <button id="m4-b" onclick="setMobBA(4,'before')">Before</button>
+            <button id="m4-a" class="active" onclick="setMobBA(4,'after')">After</button>
+          </div>
+        </div>
+
+        <div class="annotated-stage r2" id="stage-4">
+          <svg class="arrow-svg" id="svg-4"></svg>
+
+          <!-- Left Callouts -->
+          <div class="ann-col ann-left">
+            <div class="ann-item" data-from="s4-b1" style="top:110px;" onmouseenter="hl('s4-b1','prob',true)" onmouseleave="hl('s4-b1','prob',false)">
+              <div class="ann-tag prob">Rigid Amounts</div>
+              <div class="ann-copy">Preset 100 / 200 zł tiles miss a 138 zł cart</div>
+            </div>
+            <div class="ann-item" data-from="s4-b2" style="top:236px;" onmouseenter="hl('s4-b2','prob',true)" onmouseleave="hl('s4-b2','prob',false)">
+              <div class="ann-tag prob">6 Extra Fields</div>
+              <div class="ann-copy">Forces recipient details, photo &amp; AI note on self-buyers</div>
+            </div>
+          </div>
+
+          <!-- BEFORE Phone -->
+          <div class="phone-col mob-hide" id="p4-col-b">
+            <div class="phone-label" style="color:#767680;">Before</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; Allegro Gift Card</span><span style="color:#8A8A93;">&#8942;</span></div>
+              <div class="app-scr">
+                <div style="font-size:11.5px; font-weight:700;">Select amount</div>
+                <div class="b-grid" data-pin="s4-b1">
+                  <div class="b-tile" style="text-align:center; border-color:#E20074; background:#FFF0F7;"><strong>100 zł</strong></div>
+                  <div class="b-tile" style="text-align:center;"><strong>200 zł</strong></div>
+                </div>
+                <div style="font-size:11.5px; font-weight:700; margin-top:2px;">Personalize gift</div>
+                <div data-pin="s4-b2" style="display:flex; flex-direction:column; gap:6px;">
+                  <div class="field">Recipient name</div>
+                  <div class="field">Recipient email / phone</div>
+                  <div class="b-grid">
+                    <div class="field" style="text-align:center;">+ Photo</div>
+                    <div class="field" style="text-align:center;">AI Greeting</div>
+                  </div>
+                  <div class="field">Delivery: Send now</div>
+                </div>
+                <button class="cta-k" style="margin-top:auto;">Continue &middot; 100.00 zł</button>
+              </div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <div class="stage-mid-arrow">&rarr;</div>
+
+          <!-- AFTER Phone -->
+          <div class="phone-col" id="p4-col-a">
+            <div class="phone-label" style="color:#0D7A5F;">After</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; Allegro</span><span style="font-size:11.5px; color:#0D7A5F;">-8% off</span></div>
+              <div class="app-scr" id="s4-after-scr"></div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <!-- Right Callouts -->
+          <div class="ann-col ann-right">
+            <div class="ann-item" data-from="s4-a1" style="top:104px;" onmouseenter="hl('s4-a1','sol',true)" onmouseleave="hl('s4-a1','sol',false)">
+              <div class="ann-tag sol">Supplier-Aware Input</div>
+              <div class="ann-copy" id="s4-ann-1">Exact cart input (or toggle Fixed-Amount combo above)</div>
+            </div>
+            <div class="ann-item" data-from="s4-a2" style="top:216px;" onmouseenter="hl('s4-a2','sol',true)" onmouseleave="hl('s4-a2','sol',false)">
+              <div class="ann-tag sol">Promo Guardrail</div>
+              <div class="ann-copy">Prevents failing the 100 zł welcome-voucher minimum</div>
+            </div>
+            <div class="ann-item" data-from="s4-a3" style="top:314px;" onmouseenter="hl('s4-a3','sol',true)" onmouseleave="hl('s4-a3','sol',false)">
+              <div class="ann-tag sol">Zero Form Friction</div>
+              <div class="ann-copy">Live discounted total &rarr; straight to payment</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-notes" id="mn-4">
+          <div class="m-note prob"><strong>Before:</strong> Fixed 100/200 zł tiles plus 6 recipient/photo/AI fields slow down self-buyers.</div>
+          <div class="m-note sol"><strong>After:</strong> Pure web form adapts to brand API rules (exact cart input or fixed-card combo), checks the 100 zł promo threshold live, and hides gifting inputs.</div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SLIDE 05 · FIX 3: ZERO-CODE CHECKOUT (DIRECT POINTER ARROWS)
+           ============================================================= -->
+      <section class="slide" id="slide-5">
+        <div class="mockup-head r1">
+          <div>
+            <div class="eyebrow">05 &middot; Solution Step 3 of 4 &middot; Checkout</div>
+            <h2>Auto-apply discounts so users do not abandon hunting SMS codes.</h2>
+          </div>
+          <div style="font-size:12px; color:#6E6E77;">Uses Nuclei&rsquo;s existing live <em>Serca</em> API &amp; existing payment methods</div>
+        </div>
+
+        <div class="mobile-ba-bar">
+          <div class="inline-switch">
+            <button id="m5-b" onclick="setMobBA(5,'before')">Before</button>
+            <button id="m5-a" class="active" onclick="setMobBA(5,'after')">After</button>
+          </div>
+        </div>
+
+        <div class="annotated-stage r2" id="stage-5">
+          <svg class="arrow-svg" id="svg-5"></svg>
+
+          <!-- Left Callouts -->
+          <div class="ann-col ann-left">
+            <div class="ann-item" data-from="s5-b0" style="top:54px;" onmouseenter="hl('s5-b0','prob',true)" onmouseleave="hl('s5-b0','prob',false)">
+              <div class="ann-tag prob">Hidden Support</div>
+              <div class="ann-copy">Order help buried inside 3-dot menu (<em>Pomoc</em>)</div>
+            </div>
+            <div class="ann-item" data-from="s5-b1" style="top:206px;" onmouseenter="hl('s5-b1','prob',true)" onmouseleave="hl('s5-b1','prob',false)">
+              <div class="ann-tag prob">Manual Code Leak</div>
+              <div class="ann-copy">Typing SMS codes causes typos &amp; 14-day expiry failures</div>
+            </div>
+            <div class="ann-item" data-from="s5-b2" style="top:310px;" onmouseenter="hl('s5-b2','prob',true)" onmouseleave="hl('s5-b2','prob',false)">
+              <div class="ann-tag prob">Extra Step</div>
+              <div class="ann-copy">Points discount hidden in a separate selector</div>
+            </div>
+          </div>
+
+          <!-- BEFORE Phone -->
+          <div class="phone-col mob-hide" id="p5-col-b">
+            <div class="phone-label" style="color:#767680;">Before</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; Order Summary</span><span data-pin="s5-b0" style="color:#8A8A93; padding:0 4px;">&#8942;</span></div>
+              <div class="app-scr">
+                <div class="sum-box">
+                  <div class="sum-l"><span>Allegro Gift Card</span><strong>150.00 zł</strong></div>
+                  <div class="sum-l"><span>Discounts</span><span>0.00 zł</span></div>
+                  <div class="sum-l tot"><span>Total</span><span>150.00 zł</span></div>
+                </div>
+                <div style="font-size:11.5px; font-weight:600; color:#4A4A52;">Promo code from SMS</div>
+                <div data-pin="s5-b1" style="display:flex; gap:5px;">
+                  <div class="field" style="flex:1; border-color:#C4322B; color:#141416;">TMPL-8K9...</div>
+                  <div style="background:#EAE8E3; border-radius:8px; padding:6px 10px; font-size:11.5px; font-weight:600;">Apply</div>
+                </div>
+                <div style="font-size:11px; color:#C4322B;">Code expired (14-day window) or invalid.</div>
+                <div class="t-opt" data-pin="s5-b2"><span>Redeem Serca points</span><span style="color:#787882;">Select &rarr;</span></div>
+                <button class="cta-k" style="margin-top:auto;">Pay 150.00 zł</button>
+              </div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <div class="stage-mid-arrow">&rarr;</div>
+
+          <!-- AFTER Phone -->
+          <div class="phone-col" id="p5-col-a">
+            <div class="phone-label" style="color:#0D7A5F;">After</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; Checkout</span><span data-pin="s5-a0" style="font-size:11.5px; color:#55555E;">Order help</span></div>
+              <div class="app-scr" id="s5-after-scr"></div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <!-- Right Callouts -->
+          <div class="ann-col ann-right">
+            <div class="ann-item" data-from="s5-a0" style="top:54px;" onmouseenter="hl('s5-a0','sol',true)" onmouseleave="hl('s5-a0','sol',false)">
+              <div class="ann-tag sol">Visible Trust</div>
+              <div class="ann-copy">Direct order help right on the checkout bar</div>
+            </div>
+            <div class="ann-item" data-from="s5-a1" style="top:164px;" onmouseenter="hl('s5-a1','sol',true)" onmouseleave="hl('s5-a1','sol',false)">
+              <div class="ann-tag sol">Server-Side Auto-Apply</div>
+              <div class="ann-copy">Pre-applies live <em>Serca</em> &amp; matched voucher (or SMS keyboard autofill)</div>
+            </div>
+            <div class="ann-item" data-from="s5-a2" style="top:370px;" onmouseenter="hl('s5-a2','sol',true)" onmouseleave="hl('s5-a2','sol',false)">
+              <div class="ann-tag sol">Existing Payment Rails</div>
+              <div class="ann-copy">Completes via Nuclei&rsquo;s live Apple Pay / BLIK / Card checkout</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-notes" id="mn-5">
+          <div class="m-note prob"><strong>Before:</strong> Manual SMS promo code typing causes typos and expiry errors; support is buried in a 3-dot menu.</div>
+          <div class="m-note sol"><strong>After:</strong> Live <em>Serca</em> and account-matched vouchers auto-apply server-side (with standard HTML SMS autofill fallback for unmapped codes) right before existing Apple Pay / BLIK checkout.</div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SLIDE 06 · FIX 4: WEBVIEW-SAFE INSTANT WALLET & REPEAT LOOP
+           ============================================================= -->
+      <section class="slide" id="slide-6">
+        <div class="mockup-head r1">
+          <div>
+            <div class="eyebrow">06 &middot; Solution Step 4 of 4 &middot; Wallet &amp; Repeat</div>
+            <h2>Reveal the scannable card instantly and build a repeat loop.</h2>
+          </div>
+          <div style="font-size:12px; color:#6E6E77;">100% WebView-safe: in-page scan mode, safe clipboard copy &amp; SMS Wallet-pass handoff</div>
+        </div>
+
+        <div class="mobile-ba-bar">
+          <div class="inline-switch">
+            <button id="m6-b" onclick="setMobBA(6,'before')">Before</button>
+            <button id="m6-a" class="active" onclick="setMobBA(6,'after')">After</button>
+          </div>
+        </div>
+
+        <div class="annotated-stage r2" id="stage-6">
+          <svg class="arrow-svg" id="svg-6"></svg>
+
+          <!-- Left Callouts -->
+          <div class="ann-col ann-left">
+            <div class="ann-item" data-from="s6-b1" style="top:138px;" onmouseenter="hl('s6-b1','prob',true)" onmouseleave="hl('s6-b1','prob',false)">
+              <div class="ann-tag prob">Off-App Dead End</div>
+              <div class="ann-copy">Forces buyer into email &amp; Spam folder to find code</div>
+            </div>
+            <div class="ann-item" data-from="s6-b2" style="top:286px;" onmouseenter="hl('s6-b2','prob',true)" onmouseleave="hl('s6-b2','prob',false)">
+              <div class="ann-tag prob">Zero Repeat Hook</div>
+              <div class="ann-copy">Static past list shows no savings proof or re-buy action</div>
+            </div>
+          </div>
+
+          <!-- BEFORE Phone -->
+          <div class="phone-col mob-hide" id="p6-col-b">
+            <div class="phone-label" style="color:#767680;">Before</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; Order Confirmed</span><span style="color:#8A8A93;">&#8942;</span></div>
+              <div class="app-scr">
+                <div class="b-tile" data-pin="s6-b1" style="padding:13px; text-align:center;">
+                  <div style="font-size:13px; font-weight:700;">Thank you for your order</div>
+                  <div style="font-size:11.5px; color:#55555E; margin-top:4px;">Code sent to <strong>anna@poczta.pl</strong> and SMS.</div>
+                  <div style="font-size:11px; color:#8A5207; margin-top:6px;">Check your Spam folder if not received within 10 min.</div>
+                </div>
+                <div style="font-size:11.5px; font-weight:700; color:#55555E; margin-top:4px;">Order history</div>
+                <div class="b-tile" data-pin="s6-b2">
+                  <div style="display:flex; justify-content:space-between;"><strong>Allegro 150 zł</strong><span style="color:#787882;">Sent</span></div>
+                  <div style="color:#E20074; text-decoration:underline; margin-top:6px;">Resend email</div>
+                </div>
+              </div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <div class="stage-mid-arrow">&rarr;</div>
+
+          <!-- AFTER Phone (100% WebView-Safe Interactions!) -->
+          <div class="phone-col" id="p6-col-a">
+            <div class="phone-label" style="color:#0D7A5F;">After</div>
+            <div class="iphone">
+              <div class="ios-bar"><span>9:41</span><div class="ios-island"></div><span>5G 100%</span></div>
+              <div class="app-hdr"><span>&larr; My Cards</span><span style="font-size:11.5px; color:#0D7A5F;">330 Serca</span></div>
+              <div class="app-scr" id="s6-after-scr"></div>
+              <div class="app-btm"><span>Home</span><span class="on">Moments</span><span>Services</span><span>More</span></div>
+            </div>
+          </div>
+
+          <!-- Right Callouts -->
+          <div class="ann-col ann-right">
+            <div class="ann-item" data-from="s6-a1" style="top:92px;" onmouseenter="hl('s6-a1','sol',true)" onmouseleave="hl('s6-a1','sol',false)">
+              <div class="ann-tag sol">Habit Anchor</div>
+              <div class="ann-copy">Running annual savings counter reinforces repeat usage</div>
+            </div>
+            <div class="ann-item" data-from="s6-a2" style="top:216px;" onmouseenter="hl('s6-a2','sol',true)" onmouseleave="hl('s6-a2','sol',false)">
+              <div class="ann-tag sol">WebView-Safe Scan &amp; Copy</div>
+              <div class="ann-copy">Pure SVG barcode (tap <strong>Full-Screen Scan</strong>) + safe clipboard copy</div>
+            </div>
+            <div class="ann-item" data-from="s6-a3" style="top:312px;" onmouseenter="hl('s6-a3','sol',true)" onmouseleave="hl('s6-a3','sol',false)">
+              <div class="ann-tag sol">Safe Wallet Handoff</div>
+              <div class="ann-copy">SMS link opens native Apple/Google Wallet in Safari/Chrome (avoids iOS WebView block)</div>
+            </div>
+            <div class="ann-item" data-from="s6-a4" style="top:406px;" onmouseenter="hl('s6-a4','sol',true)" onmouseleave="hl('s6-a4','sol',false)">
+              <div class="ann-tag sol">Repeat Trigger</div>
+              <div class="ann-copy">1-tap <strong>Buy again</strong> + Day-30 Nuclei service email/SMS reminder</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-notes" id="mn-6">
+          <div class="m-note prob"><strong>Before:</strong> Sends buyers to email/Spam folders with zero savings proof or repeat trigger.</div>
+          <div class="m-note sol"><strong>After (100% WebView-Safe):</strong> Instant pure-SVG barcode with Full-Screen Scan mode, safe 1-tap copy, optional SMS link to add Apple/Google Wallet natively via Safari/Chrome (avoiding iOS WKWebView `.pkpass` blocks), plus <em>Buy again</em> &amp; Day-30 reminders.</div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SLIDE 07 · INTUITIVE REVENUE IMPACT & 4-WEEK POLAND TEST
+           ============================================================= -->
+      <section class="slide" id="slide-7">
+        <div class="mockup-head r1" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+          <div>
+            <div class="eyebrow">07 &middot; Metric &amp; Revenue Impact</div>
+            <h2>How the extra revenue is earned&mdash;step by step.</h2>
+          </div>
+          <div class="inline-switch">
+            <button id="sc-pl" class="active" onclick="setCalcScope(1.44, 'Poland')">Poland Pilot (1.44M)</button>
+            <button id="sc-eu" onclick="setCalcScope(3.77, '5 EU Markets')">5-Market Rollout (3.77M)</button>
+          </div>
+        </div>
+
+        <div class="impact-grid r2">
+          <!-- Left: Plain-English Live Equations -->
+          <div>
+            <div style="font-size:12.5px; color:#6E6E77; margin-bottom:10px;">
+              Starting base: <strong id="eq-vis" style="color:#121214;" class="num">432,000</strong> unique customers who <strong>already open</strong> Nuclei&rsquo;s store each year (<span id="eq-scope">Poland</span>).
+            </div>
+
+            <div class="eq-block">
+              <div class="eq-head">
+                <span class="eq-title">1. More existing visitors finishing checkout</span>
+                <span class="eq-val num" id="eq-l1">+&euro;1.94M</span>
+              </div>
+              <div class="eq-math">
+                Fewer drop-offs on gifting forms &amp; manual SMS codes:
+                <strong id="eq-newb" class="num">21,600</strong> newly converted buyers &times; <strong id="eq-totord" class="num">3.0</strong> orders/yr &times; <strong id="eq-aov1" class="num">&euro;30</strong>
+              </div>
+              <div class="eq-track"><div id="bar-1" class="eq-bar" style="width:43%; background:#121214;"></div></div>
+            </div>
+
+            <div class="eq-block">
+              <div class="eq-head">
+                <span class="eq-title">2. Existing 1-time buyers coming back</span>
+                <span class="eq-val num" style="color:#0D7A5F;" id="eq-l2">+&euro;2.59M</span>
+              </div>
+              <div class="eq-math">
+                100 zł promo &amp; holiday buyers returning via Wallet &amp; reminders:
+                <strong id="eq-exb" class="num">43,200</strong> existing buyers &times; <strong id="eq-exrep" class="num">+2.0</strong> extra orders/yr &times; <strong id="eq-aov2" class="num">&euro;30</strong>
+              </div>
+              <div class="eq-track"><div id="bar-2" class="eq-bar" style="width:57%; background:#0D7A5F;"></div></div>
+            </div>
+
+            <div class="total-ledger">
+              <div>
+                <div style="font-size:11.5px; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:#0D7A5F;">Total Extra Annual Sales</div>
+                <div class="tot-num num" style="color:#0D7A5F;" id="eq-tot">&euro;4.54M</div>
+                <div style="font-size:12.5px; color:#55555E; margin-top:2px;" class="num" id="eq-pln">~19.5M PLN / year</div>
+              </div>
+              <div>
+                <div style="font-size:11.5px; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:#E20074;">Nuclei Net Revenue / Yr</div>
+                <div class="tot-num num" style="color:#E20074;" id="eq-rev">&euro;0.16M</div>
+                <div style="font-size:12.5px; color:#55555E; margin-top:2px;" class="num" id="eq-inr">~&#8377;1.4 Cr (4.4% of Nuclei FY25 rev)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Sliders -->
+          <div class="sliders-col">
+            <div style="font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#6E6E77; margin-bottom:8px;">Adjust Assumptions Live</div>
+            <div class="sl-row">
+              <div class="sl-top"><span>% of active loyalty users opening store / mo</span><strong id="lb-vis" class="num">15%</strong></div>
+              <input id="in-vis" type="range" min="5" max="25" step="1" value="15" oninput="calc()" />
+            </div>
+            <div class="sl-row">
+              <div class="sl-top"><span>Extra % of visitors who finish checkout</span><strong id="lb-conv" class="num">+5%</strong></div>
+              <input id="in-conv" type="range" min="1" max="10" step="1" value="5" oninput="calc()" />
+            </div>
+            <div class="sl-row">
+              <div class="sl-top"><span>Extra orders / yr from returning buyers</span><strong id="lb-rep" class="num">+2.0&times;</strong></div>
+              <input id="in-rep" type="range" min="0.5" max="4.0" step="0.5" value="2.0" oninput="calc()" />
+            </div>
+            <div class="sl-row">
+              <div class="sl-top"><span>Average gift card value</span><strong id="lb-aov" class="num">&euro;30</strong></div>
+              <input id="in-aov" type="range" min="20" max="45" step="5" value="30" oninput="calc()" />
+            </div>
+            <div class="sl-row">
+              <div class="sl-top"><span>Nuclei&rsquo;s net revenue cut (%)</span><strong id="lb-take" class="num">3.5%</strong></div>
+              <input id="in-take" type="range" min="1.5" max="4.5" step="0.5" value="3.5" oninput="calc()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Week Poland Split Test Execution Strip -->
+        <div class="pilot-strip r3">
+          <div>
+            <div class="pilot-k">Experiment Setup</div>
+            <div>50/50 split inside Nuclei&rsquo;s Poland web store (4 weeks, zero T-Mobile app release).</div>
+          </div>
+          <div>
+            <div class="pilot-k">Primary Metrics</div>
+            <div>Checkout completion rate &middot; 100 zł promo redemption &middot; Day-60 repeat purchase rate.</div>
+          </div>
+          <div>
+            <div class="pilot-k">Hard Guardrail &amp; Scale</div>
+            <div>Gifting-mode volume &ge; 95% of control &rarr; replicate to Czechia, Austria, Hungary &amp; Croatia.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SLIDE 08 · ABOUT ME & WHY I CHOSE THIS SPECIFIC PROBLEM
+           ============================================================= -->
+      <section class="slide" id="slide-8">
+        <div class="eyebrow r1">08 &middot; About &amp; Problem Selection</div>
+        <h2 class="r1">Why I chose this specific problem.</h2>
+
+        <div class="about-grid r2">
+          <!-- Left: Round Profile Picture, Name & Contact Details -->
+          <div class="profile-col">
+            <div class="avatar-ring">
+              <img src="./profile.jpg" alt="Aditya Dutta" onerror="this.style.display='none'; document.getElementById('avatar-initials').style.display='block';" />
+              <span id="avatar-initials" class="avatar-fallback" style="display:none;">AD</span>
+            </div>
+
+            <div>
+              <div class="profile-name">Aditya Dutta</div>
+              <div class="profile-role">Applying for Product Role &middot; Nuclei</div>
+            </div>
+
+            <div class="contact-list">
+              <div class="contact-row">
+                <span class="contact-k">LinkedIn</span>
+                <a class="contact-v" href="https://www.linkedin.com/in/aditya-dutta-577061131/" target="_blank" rel="noopener">linkedin.com/in/aditya-dutta-577061131</a>
+              </div>
+              <div class="contact-row">
+                <span class="contact-k">Phone</span>
+                <a class="contact-v num" href="tel:+918269425146">+91 82694 25146</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Concise Data- & Logic-Backed Reasoning (Zero Fluff) -->
+          <div class="story-col">
+            <div class="reason-item">
+              <div class="reason-k">1. Used <code>sitemap.xml</code> updates to find Nuclei&rsquo;s current focus</div>
+              <div class="reason-v">
+                I analyzed <code>gonuclei.com/sitemap.xml</code> to see which pages changed most recently as a proxy for active company priorities. 40 European legal and privacy pages covering 7 Deutsche Telekom markets were updated on Nov 4, 2026&mdash;pointing directly to Europe as a live growth focus.
+              </div>
+            </div>
+
+            <div class="reason-item">
+              <div class="reason-k">2. Picked Poland as the largest single test market</div>
+              <div class="reason-v">
+                Across those 7 markets, T-Mobile Poland (<em>M&oacute;j T-Mobile</em>) has the largest verified reach: 3.0M+ loyalty users, 45M+ rewards claimed, and an active stream of 100 zł welcome vouchers sending subscribers straight into Nuclei&rsquo;s gift card store.
+              </div>
+            </div>
+
+            <div class="reason-item">
+              <div class="reason-k">3. Focused strictly on what Nuclei controls directly</div>
+              <div class="reason-v">
+                T-Mobile already brings trusted traffic to the store. Fixing self-use positioning, checkout friction, and repeat purchase flows inside Nuclei&rsquo;s own embedded web container needs zero T-Mobile engineering, can be split-tested in 4 weeks, and scales directly to Czechia, Austria, Hungary, and Croatia.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Clean Bottom Navigation Dock (No Redundant Key Hints) -->
+    <footer class="bottombar">
+      <button class="btn-back" id="btn-back" onclick="prevSlide()">&larr; Back</button>
+      <button class="btn-next" id="btn-next" onclick="nextSlide()">
+        <span id="next-lbl">Next: Assumptions</span>
+        <span class="arr">&rarr;</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Slide-Over Appendix Drawer -->
+  <div id="drawer-bg" class="drawer-bg hidden" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="drawer">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; border-bottom:1px solid #EBEAE5;">
+        <strong style="font-size:16px;">Verified Sources &amp; 5-Market Scale-Up</strong>
+        <button class="text-btn" onclick="toggleDrawer(false)">Close</button>
+      </div>
+
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#E20074; margin-top:20px;">5 Live Deutsche Telekom Gift Card Markets</div>
+      <table class="a-table">
+        <thead>
+          <tr><th>Market</th><th>Mobile Subs</th><th>Loyalty Users</th><th>Verified Brands</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Poland (Pilot)</strong></td><td class="num">13.52M</td><td class="num">3.0M+</td><td>Allegro, Zalando, Adidas, LEGO (60&ndash;70+)</td></tr>
+          <tr><td><strong>Czechia</strong></td><td class="num">6.57M</td><td class="num">2.0M+</td><td>Kaufland, OMV, IKEA, Zalando, LEGO</td></tr>
+          <tr><td><strong>Austria</strong></td><td class="num">6.66M</td><td class="num">1.0M+</td><td>Adidas, Aral (50&ndash;70+) + Travel Bookings</td></tr>
+          <tr><td><strong>Hungary</strong></td><td class="num">6.65M</td><td class="num">~1.33M est.</td><td>Alza, Decathlon, eMAG, Zalando, Mango</td></tr>
+          <tr><td><strong>Croatia</strong></td><td class="num">2.67M</td><td class="num">~0.53M est.</td><td>IKEA, Zalando, Decathlon, DM, Airbnb</td></tr>
+        </tbody>
+      </table>
+
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#E20074; margin-top:24px;">WebView Technical Feasibility Notes</div>
+      <ul style="font-size:12.5px; color:#3A3A40; padding-left:18px; line-height:1.55; margin-top:8px;">
+        <li><strong>No direct <code>.pkpass</code> inside iOS WKWebView:</strong> iOS WKWebView blocks native Apple Wallet downloads without a host-app PassKit bridge; therefore optional phone-wallet saving is routed cleanly via SMS/email into Safari/Chrome.</li>
+        <li><strong>Pure web barcode &amp; copy:</strong> In-page SVG barcodes (plus Full-Screen Scan mode) and user-gesture clipboard copy (with <code>document.execCommand</code> fallback) run reliably inside HTTPS WebViews.</li>
+        <li><strong>Payments &amp; Serca:</strong> Uses Nuclei&rsquo;s already-live <em>Serca</em> balance API and existing Apple Pay / Google Pay / card checkout (<code>t-press.cz</code>, <code>magenta.at</code>).</li>
+      </ul>
+
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#E20074; margin-top:22px;">Primary Public Sources</div>
+      <ul style="font-size:12.5px; color:#3A3A40; padding-left:18px; line-height:1.55; margin-top:8px;">
+        <li><strong>Deutsche Telekom Reports (<code>telekom.com</code>):</strong> Q3 2026 Europe mobile subscriber breakdown (47.5M total) &amp; FY25 annual report.</li>
+        <li><strong>Loyalty Juggernaut &amp; DT Press (<code>lji.io</code>, <code>telecompaper.com</code>, <code>t-press.cz</code>, <code>magenta.at</code>):</strong> 10M+ EU Magenta Moments users, 48% monthly active rate, 135M+ annual claims, Poland 3M+ users / 45M+ rewards.</li>
+        <li><strong>Nuclei Disclosures (<code>gonuclei.com</code>, <code>medium.com</code>, <code>t-mobile.pl</code>, <code>telekom.hu</code>, <code>magenta.at</code>):</strong> Embedded WebView storefront with over-the-air updates, EU Merchant-of-Record (<em>Nuclei Technologies, Unipessoal Lda</em>), live Hearts API, Poland 100 zł welcome voucher &amp; 14-day expiry rules, and independent service communication permissions.</li>
+        <li><strong>European Benchmarks:</strong> 46% global self-use share (<code>finperks.com</code>); UK 31% / Italy 32% vs. Austria 9% / Germany 11% self-use (<code>giftify.me</code>); 70%&ndash;71% EU cart abandonment (<code>baymard.com</code>); 3%&ndash;15% EU wholesale spreads (Tillo / epay / Blackhawk); Nuclei FY25 revenue ~&#8377;32.41 Cr (MCA filing).</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL = 8;
+    const NEXT_NAMES = [
+      '',
+      'Next: Assumptions',
+      'Next: Step 1 \u00B7 Storefront',
+      'Next: Step 2 \u00B7 Amount',
+      'Next: Step 3 \u00B7 Checkout',
+      'Next: Step 4 \u00B7 Wallet',
+      'Next: Impact & 4-Week Test',
+      'Next: About Me',
+      'Restart Deck'
+    ];
+
+    /* Crisp pure-SVG scannable barcode (zero CSS gradients anywhere!) */
+    const BARCODE_SVG = `<svg viewBox="0 0 210 34" width="100%" height="32" preserveAspectRatio="none" aria-label="Barcode">
+      <rect x="0" y="0" width="210" height="34" fill="#FFFFFF"/>
+      <g fill="#141416">
+        <rect x="4" y="2" width="3" height="30"/><rect x="10" y="2" width="1.5" height="30"/><rect x="14" y="2" width="4" height="30"/>
+        <rect x="21" y="2" width="2" height="30"/><rect x="26" y="2" width="1.5" height="30"/><rect x="30" y="2" width="5" height="30"/>
+        <rect x="38" y="2" width="2" height="30"/><rect x="43" y="2" width="3" height="30"/><rect x="49" y="2" width="1.5" height="30"/>
+        <rect x="54" y="2" width="4" height="30"/><rect x="61" y="2" width="2" height="30"/><rect x="66" y="2" width="3.5" height="30"/>
+        <rect x="73" y="2" width="1.5" height="30"/><rect x="78" y="2" width="5" height="30"/><rect x="86" y="2" width="2" height="30"/>
+        <rect x="91" y="2" width="1.5" height="30"/><rect x="96" y="2" width="4" height="30"/><rect x="103" y="2" width="3" height="30"/>
+        <rect x="109" y="2" width="1.5" height="30"/><rect x="114" y="2" width="4.5" height="30"/><rect x="122" y="2" width="2" height="30"/>
+        <rect x="127" y="2" width="3" height="30"/><rect x="133" y="2" width="1.5" height="30"/><rect x="138" y="2" width="5" height="30"/>
+        <rect x="146" y="2" width="2" height="30"/><rect x="151" y="2" width="3.5" height="30"/><rect x="158" y="2" width="1.5" height="30"/>
+        <rect x="163" y="2" width="4" height="30"/><rect x="170" y="2" width="2" height="30"/><rect x="175" y="2" width="4.5" height="30"/>
+        <rect x="183" y="2" width="1.5" height="30"/><rect x="188" y="2" width="3" height="30"/><rect x="194" y="2" width="2" height="30"/>
+        <rect x="199" y="2" width="4" height="30"/>
+      </g>
+    </svg>`;
+
+    let cur = 1;
+    let s4Mode = 'open';
+    let s4Amt = 150;
+    let s4c100 = 1, s4c50 = 1;
+    let s5Hearts = true, s5Voucher = true;
+    let s6ScanMode = false;
+    let s6SmsSent = false;
+    let calcMau = 1.44;
+    let calcLabel = 'Poland';
+
+    function goSlide(n) {
+      cur = Math.max(1, Math.min(TOTAL, n));
+      for (let i = 1; i <= TOTAL; i++) {
+        document.getElementById('slide-' + i).classList.toggle('active', i === cur);
+      }
+      document.querySelectorAll('.step-link').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === cur);
+      });
+      document.getElementById('progress-fill').style.width = ((cur / TOTAL) * 100) + '%';
+      document.getElementById('top-cnt').textContent = '0' + cur + ' / 0' + TOTAL;
+      document.getElementById('btn-back').disabled = (cur === 1);
+      document.getElementById('next-lbl').textContent = NEXT_NAMES[cur];
+      document.getElementById('stage').scrollTop = 0;
+
+      if (cur >= 3 && cur <= 6) {
+        requestAnimationFrame(() => setTimeout(() => drawArrowsForSlide(cur), 60));
+      }
+    }
+    function nextSlide() { goSlide(cur < TOTAL ? cur + 1 : 1); }
+    function prevSlide() { if (cur > 1) goSlide(cur - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      if (e.key === 'Escape') toggleDrawer(false);
+    });
+
+    function toggleDrawer(show) {
+      document.getElementById('drawer-bg').classList.toggle('hidden', !show);
+    }
+
+    /* Mobile Before/After Phone Toggle (<= 1020px) */
+    function setMobBA(slideNum, which) {
+      const colB = document.getElementById('p' + slideNum + '-col-b');
+      const colA = document.getElementById('p' + slideNum + '-col-a');
+      const btnB = document.getElementById('m' + slideNum + '-b');
+      const btnA = document.getElementById('m' + slideNum + '-a');
+      const showB = which === 'before';
+      colB.classList.toggle('mob-hide', !showB);
+      colA.classList.toggle('mob-hide', showB);
+      btnB.classList.toggle('active', showB);
+      btnA.classList.toggle('active', !showB);
+    }
+
+    /* Hover Highlight connecting Callout -> Exact Element in Phone */
+    function hl(pinId, kind, on) {
+      const target = document.querySelector('[data-pin="' + pinId + '"]');
+      if (target) {
+        target.classList.toggle(kind === 'prob' ? 'pin-glow-prob' : 'pin-glow-sol', on);
+      }
+      const line = document.querySelector('[data-arrow-for="' + pinId + '"]');
+      if (line) {
+        line.setAttribute('stroke-width', on ? '2.4' : '1.4');
+        line.setAttribute('opacity', on ? '1' : '0.72');
+      }
+    }
+
+    /* Dynamic SVG Pointer Arrow Engine (Desktop > 1020px) */
+    function drawArrowsForSlide(slideNum) {
+      const stage = document.getElementById('stage-' + slideNum);
+      const svg = document.getElementById('svg-' + slideNum);
+      if (!stage || !svg) return;
+      if (window.innerWidth <= 1020) { svg.innerHTML = ''; return; }
+
+      const sr = stage.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+      let paths = '';
+
+      stage.querySelectorAll('.ann-item').forEach((ann) => {
+        const pinId = ann.getAttribute('data-from');
+        const target = stage.querySelector('[data-pin="' + pinId + '"]');
+        if (!target || target.offsetParent === null) {
+          ann.style.opacity = '0.25';
+          return;
+        }
+        ann.style.opacity = '1';
+
+        const isLeft = ann.closest('.ann-left') !== null;
+        const ar = ann.getBoundingClientRect();
+        const tr = target.getBoundingClientRect();
+
+        const x1 = isLeft ? (ar.right - sr.left - 8) : (ar.left - sr.left + 8);
+        const y1 = ar.top - sr.top + Math.min(20, ar.height / 2);
+
+        const x2 = isLeft ? (tr.left - sr.left + 4) : (tr.right - sr.left - 4);
+        const y2 = tr.top - sr.top + tr.height / 2;
+
+        const midX = x1 + (x2 - x1) * 0.52;
+        const color = isLeft ? '#C4322B' : '#0D7A5F';
+
+        paths += `
+          <path data-arrow-for="${pinId}"
+            d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${midX.toFixed(1)} ${y1.toFixed(1)}, ${midX.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}"
+            fill="none" stroke="${color}" stroke-width="1.4" opacity="0.72" />
+          <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="${color}" />
+        `;
+      });
+      svg.innerHTML = paths;
+    }
+
+    window.addEventListener('resize', () => {
+      if (cur >= 3 && cur <= 6) drawArrowsForSlide(cur);
+    });
+
+    /* Slide 3: Storefront Interactive Mode */
+    function setP3Mode(m) {
+      const isSelf = m === 'self';
+      document.getElementById('p3-self').classList.toggle('hidden', !isSelf);
+      document.getElementById('p3-gift').classList.toggle('hidden', isSelf);
+      document.getElementById('p3-self-b').classList.toggle('on', isSelf);
+      document.getElementById('p3-gift-b').classList.toggle('on', !isSelf);
+      setTimeout(() => drawArrowsForSlide(3), 40);
+    }
+
+    /* Slide 4: Supplier-Aware Amount Picker */
+    function setS4Api(mode) {
+      s4Mode = mode;
+      document.getElementById('s4-open-btn').classList.toggle('active', mode === 'open');
+      document.getElementById('s4-fixed-btn').classList.toggle('active', mode === 'fixed');
+      document.getElementById('s4-ann-1').textContent = mode === 'open'
+        ? 'Exact cart input (or toggle Fixed-Amount combo above)'
+        : 'Combine fixed cards in one checkout when issuer requires fixed SKUs';
+      renderSlide4();
+    }
+    function setS4Val(v) { s4Amt = v; renderSlide4(); }
+    function onS4Type(el) {
+      s4Amt = Math.max(0, Math.min(2000, parseFloat(el.value) || 0));
+      const d = s4Amt * 0.08, p = s4Amt - d;
+      document.getElementById('s4-f').textContent = s4Amt.toFixed(2) + ' zł';
+      document.getElementById('s4-d').textContent = '-' + d.toFixed(2) + ' zł';
+      document.getElementById('s4-p').textContent = p.toFixed(2) + ' zł';
+      document.getElementById('s4-btn').textContent = 'Continue \u00B7 ' + p.toFixed(2) + ' zł';
+      const g = document.getElementById('s4-g');
+      if (s4Amt >= 100) {
+        g.style.background = '#ECF8F3'; g.style.borderColor = '#BFE5D5'; g.style.color = '#0B5E49';
+        g.innerHTML = '<span>100 zł welcome promo unlocked</span><span>&#10003;</span>';
+      } else {
+        g.style.background = '#FEF6E7'; g.style.borderColor = '#F5D59B'; g.style.color = '#8A5207';
+        g.innerHTML = '<span>Add ' + (100 - s4Amt).toFixed(0) + ' zł for 100 zł promo</span><span>!</span>';
+      }
+    }
+    function adjS4(val, d) {
+      if (val === 100) s4c100 = Math.max(0, Math.min(5, s4c100 + d));
+      if (val === 50) s4c50 = Math.max(0, Math.min(5, s4c50 + d));
+      if (s4c100 === 0 && s4c50 === 0) s4c50 = 1;
+      renderSlide4();
+    }
+    function renderSlide4() {
+      const eff = s4Mode === 'open' ? s4Amt : (s4c100 * 100 + s4c50 * 50);
+      const disc = eff * 0.08, pay = eff - disc;
+      document.getElementById('s4-after-scr').innerHTML = `
+        ${s4Mode === 'open' ? `
+          <div style="font-size:11.5px; font-weight:600; color:#4A4A52;">Enter exact cart amount (10&ndash;500 zł)</div>
+          <div class="amt-box" data-pin="s4-a1">
+            <input type="number" min="10" max="500" value="${s4Amt}" oninput="onS4Type(this)" />
+            <span style="font-weight:700; color:#6B6B73;">zł</span>
+          </div>
+          <div class="chip-row">
+            ${[50, 100, 150, 250].map(v => `<button class="chip ${s4Amt===v?'sel':''}" onclick="setS4Val(${v})">${v} zł</button>`).join('')}
+          </div>
+        ` : `
+          <div style="font-size:11.5px; font-weight:600; color:#4A4A52;">Combine cards to match cart</div>
+          <div data-pin="s4-a1" style="display:flex; flex-direction:column; gap:6px;">
+            <div class="t-opt">
+              <strong>100 zł Card</strong>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button onclick="adjS4(100,-1)" style="width:22px;height:22px;border:1px solid #D6D4CE;background:#F5F4F0;font-weight:700;cursor:pointer;">&minus;</button>
+                <strong class="num">${s4c100}</strong>
+                <button onclick="adjS4(100,1)" style="width:22px;height:22px;border:1px solid #D6D4CE;background:#F5F4F0;font-weight:700;cursor:pointer;">+</button>
+              </div>
+            </div>
+            <div class="t-opt">
+              <strong>50 zł Card</strong>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button onclick="adjS4(50,-1)" style="width:22px;height:22px;border:1px solid #D6D4CE;background:#F5F4F0;font-weight:700;cursor:pointer;">&minus;</button>
+                <strong class="num">${s4c50}</strong>
+                <button onclick="adjS4(50,1)" style="width:22px;height:22px;border:1px solid #D6D4CE;background:#F5F4F0;font-weight:700;cursor:pointer;">+</button>
+              </div>
+            </div>
+          </div>
+        `}
+        <div id="s4-g" class="flat-green-bar" data-pin="s4-a2" style="${eff>=100?'':'background:#FEF6E7;border-color:#F5D59B;color:#8A5207;'}">
+          <span>${eff>=100 ? '100 zł welcome promo unlocked' : 'Add ' + (100 - eff).toFixed(0) + ' zł for 100 zł promo'}</span>
+          <span>${eff>=100 ? '&#10003;' : '!'}</span>
+        </div>
+        <div class="sum-box" data-pin="s4-a3">
+          <div class="sum-l"><span>Card value</span><strong id="s4-f" class="num">${eff.toFixed(2)} zł</strong></div>
+          <div class="sum-l" style="color:#0D7A5F; font-weight:600;"><span>Serca discount (8%)</span><span id="s4-d" class="num">-${disc.toFixed(2)} zł</span></div>
+          <div class="sum-l tot"><span>You pay</span><span id="s4-p" class="num">${pay.toFixed(2)} zł</span></div>
+        </div>
+        <button id="s4-btn" class="cta-m" style="margin-top:auto;" onclick="goSlide(5)">Continue &middot; ${pay.toFixed(2)} zł</button>
+      `;
+      if (cur === 4) setTimeout(() => drawArrowsForSlide(4), 40);
+    }
+
+    /* Slide 5: Checkout */
+    function togS5(w) {
+      if (w === 'h') s5Hearts = !s5Hearts;
+      if (w === 'v') s5Voucher = !s5Voucher;
+      renderSlide5();
+    }
+    function renderSlide5() {
+      const sav = (s5Hearts ? 12 : 0) + (s5Voucher ? 20 : 0);
+      const tot = 150 - sav;
+      document.getElementById('s5-after-scr').innerHTML = `
+        <div class="t-opt" style="cursor:default;">
+          <div><strong>Allegro Gift Card</strong><div style="font-size:10.5px; color:#6B6B73;">Instant in-app code</div></div>
+          <strong class="num">150.00 zł</strong>
+        </div>
+        <div data-pin="s5-a1" style="display:flex; flex-direction:column; gap:6px;">
+          <div class="t-opt pink" onclick="togS5('h')">
+            <div><strong>120 Serca applied</strong><div style="font-size:10.5px; color:#B8005E;">Instant 8% off (-12.00 zł)</div></div>
+            <input type="checkbox" ${s5Hearts?'checked':''} style="accent-color:#E20074; pointer-events:none;" />
+          </div>
+          <div class="t-opt green" onclick="togS5('v')">
+            <div><strong>Welcome voucher applied</strong><div style="font-size:10.5px; color:#0D7A5F;">Auto-matched (-20.00 zł)</div></div>
+            <input type="checkbox" ${s5Voucher?'checked':''} style="accent-color:#0D7A5F; pointer-events:none;" />
+          </div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-l"><span>Card value</span><span class="num">150.00 zł</span></div>
+          <div class="sum-l" style="color:#0D7A5F; font-weight:600;"><span>Total savings</span><span class="num">-${sav.toFixed(2)} zł</span></div>
+          <div class="sum-l tot"><span>Total due</span><span class="num">${tot.toFixed(2)} zł</span></div>
+        </div>
+        <button class="cta-k" data-pin="s5-a2" style="margin-top:auto;" onclick="goSlide(6)">Pay ${tot.toFixed(2)} zł with Apple Pay</button>
+        <div style="text-align:center; font-size:11px; color:#6B6B73;">or pay with BLIK / Card</div>
+      `;
+      if (cur === 5) setTimeout(() => drawArrowsForSlide(5), 40);
+    }
+
+    /* Slide 6: 100% WebView-Safe Wallet & Repeat */
+    function copyCode(btn) {
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1300);
+    }
+    function setScanMode(open) {
+      s6ScanMode = open;
+      renderSlide6();
+    }
+    function sendWalletSms() {
+      s6SmsSent = true;
+      renderSlide6();
+      setTimeout(() => { s6SmsSent = false; renderSlide6(); }, 2800);
+    }
+    function renderSlide6() {
+      document.getElementById('s6-after-scr').innerHTML = `
+        <div data-pin="s6-a1" style="background:#141416; color:#FFF; border-radius:10px; padding:8px 11px; display:flex; justify-content:space-between; align-items:center;">
+          <div><div style="font-size:10.5px; color:#A1A1AA;">Saved this year</div><div class="num" style="font-size:16.5px; font-weight:800; color:#5EEAD4;">184.00 zł</div></div>
+          <div style="font-size:11px; color:#D4D4D8;">5 cards</div>
+        </div>
+        ${!s6ScanMode ? `
+          <div style="background:#FFF; border:1px solid #EAE8E3; border-radius:11px; padding:8px 9px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;"><strong>Allegro &middot; 150 zł</strong><span style="font-size:10.5px; font-weight:700; color:#0D7A5F; background:#E7F5F0; padding:1px 6px; border-radius:4px;">Ready</span></div>
+            <div data-pin="s6-a2" style="display:flex; flex-direction:column; gap:5px;">
+              ${BARCODE_SVG}
+              <div style="display:flex; justify-content:space-between; align-items:center; background:#F4F4F6; border-radius:7px; padding:4px 6px 4px 8px; font-size:11px;">
+                <span class="mono" style="font-weight:700;">ALG-94K2-881P</span>
+                <div style="display:flex; gap:4px;">
+                  <button onclick="setScanMode(true)" style="border:1px solid #D6D4CE;background:#FFF;color:#141416;font-size:10.5px;font-weight:600;padding:3px 6px;border-radius:5px;cursor:pointer;">Scan</button>
+                  <button onclick="copyCode(this)" style="border:none;background:#E20074;color:#FFF;font-size:10.5px;font-weight:600;padding:3px 7px;border-radius:5px;cursor:pointer;">Copy</button>
+                </div>
+              </div>
+            </div>
+            <button class="cta-outline" data-pin="s6-a3" onclick="sendWalletSms()">
+              ${s6SmsSent ? 'Wallet pass link sent via SMS &#10003;' : 'Text Wallet Pass Link (Safari / Chrome)'}
+            </button>
+          </div>
+        ` : `
+          <div data-pin="s6-a2" style="background:#FFF; border:2px solid #141416; border-radius:11px; padding:12px; display:flex; flex-direction:column; gap:8px; text-align:center;">
+            <div style="display:flex; justify-content:space-between; font-size:11.5px;"><strong>Scan at Checkout</strong><button onclick="setScanMode(false)" style="border:none;background:none;color:#E20074;font-weight:700;cursor:pointer;font-size:11.5px;">Close</button></div>
+            <div style="font-size:13px; font-weight:700;">Allegro &middot; 150.00 zł</div>
+            <div style="padding:8px 0;">${BARCODE_SVG}</div>
+            <div class="mono" style="font-size:13px; font-weight:700;">ALG-94K2-881P</div>
+          </div>
+        `}
+        <div class="t-opt" data-pin="s6-a4" style="margin-top:auto; cursor:default;">
+          <div><strong>Zalando 150 zł</strong><div style="font-size:10.5px; color:#6B6B73;">Used &middot; Saved 12 zł</div></div>
+          <span style="background:#FFF0F7; color:#E20074; font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px;">Buy again</span>
+        </div>
+      `;
+      if (cur === 6) setTimeout(() => drawArrowsForSlide(6), 40);
+    }
+
+    /* Slide 7: Plain-English Live Impact Equations */
+    function setCalcScope(mau, label) {
+      calcMau = mau;
+      calcLabel = label;
+      document.getElementById('sc-pl').classList.toggle('active', mau < 2);
+      document.getElementById('sc-eu').classList.toggle('active', mau >= 2);
+      calc();
+    }
+    function calc() {
+      const visit = parseFloat(document.getElementById('in-vis').value) / 100;
+      const conv = parseFloat(document.getElementById('in-conv').value) / 100;
+      const rep = parseFloat(document.getElementById('in-rep').value);
+      const aov = parseFloat(document.getElementById('in-aov').value);
+      const take = parseFloat(document.getElementById('in-take').value) / 100;
+
+      document.getElementById('lb-vis').textContent = Math.round(visit * 100) + '%';
+      document.getElementById('lb-conv').textContent = '+' + Math.round(conv * 100) + '%';
+      document.getElementById('lb-rep').textContent = '+' + rep.toFixed(1) + '\u00D7';
+      document.getElementById('lb-aov').textContent = '\u20AC' + aov;
+      document.getElementById('lb-take').textContent = (take * 100).toFixed(1) + '%';
+
+      const vis = Math.round(calcMau * 1000000 * visit * 2.0);
+      const newBuyers = Math.round(vis * conv);
+      const existingBuyers = Math.round(vis * 0.10);
+      const ordersNew = 1 + rep;
+
+      const l1 = (newBuyers * ordersNew * aov) / 1000000;
+      const l2 = (existingBuyers * rep * aov) / 1000000;
+      const tot = l1 + l2;
+      const pln = tot * 4.30;
+      const rev = tot * take;
+      const inrCr = rev * 9.0;
+      const pctFy = (inrCr / 32.41) * 100;
+
+      document.getElementById('eq-vis').textContent = vis.toLocaleString();
+      document.getElementById('eq-scope').textContent = calcLabel;
+      document.getElementById('eq-newb').textContent = newBuyers.toLocaleString();
+      document.getElementById('eq-totord').textContent = ordersNew.toFixed(1);
+      document.getElementById('eq-aov1').textContent = '\u20AC' + aov;
+      document.getElementById('eq-exb').textContent = existingBuyers.toLocaleString();
+      document.getElementById('eq-exrep').textContent = '+' + rep.toFixed(1);
+      document.getElementById('eq-aov2').textContent = '\u20AC' + aov;
+
+      document.getElementById('eq-l1').textContent = '+\u20AC' + l1.toFixed(2) + 'M';
+      document.getElementById('eq-l2').textContent = '+\u20AC' + l2.toFixed(2) + 'M';
+      document.getElementById('eq-tot').textContent = '\u20AC' + tot.toFixed(2) + 'M';
+      document.getElementById('eq-pln').textContent = '~' + pln.toFixed(1) + 'M PLN / year';
+      document.getElementById('eq-rev').textContent = '\u20AC' + rev.toFixed(2) + 'M';
+      document.getElementById('eq-inr').textContent = '~\u20B9' + inrCr.toFixed(1) + ' Cr (' + pctFy.toFixed(1) + '% of Nuclei FY25 rev)';
+
+      const maxRef = Math.max(tot, 0.1);
+      document.getElementById('bar-1').style.width = Math.max(6, (l1 / maxRef) * 100) + '%';
+      document.getElementById('bar-2').style.width = Math.max(6, (l2 / maxRef) * 100) + '%';
+    }
+
+    renderSlide4();
+    renderSlide5();
+    renderSlide6();
+    calc();
+  </script>
+</body>
+</html>
